@@ -32,14 +32,7 @@ RUN apk add --no-cache ttf-dejavu fontconfig tini tzdata ca-certificates gcompat
 ENV TZ=Europe/Berlin \
     GEOSERVER_HOME=/opt/geoserver \
     GEOSERVER_DATA_DIR=/opt/geoserver_data \
-    JAVA_OPTS="-XX:MaxRAMPercentage=75 \
-      -Dsun.java2d.renderer=sun.java2d.marlin.DMarlinRenderingEngine \
-      -Dsun.java2d.renderer.useRef=soft \
-      --add-exports=java.desktop/com.sun.imageio.plugins.jpeg=ALL-UNNAMED \
-      --add-exports=java.desktop/com.sun.imageio.plugins.png=ALL-UNNAMED \
-      --add-opens=java.desktop/java.awt.image=ALL-UNNAMED \
-      --add-opens=java.desktop/javax.imageio=ALL-UNNAMED \
-      --add-opens=java.desktop/javax.imageio.stream=ALL-UNNAMED"
+    JAVA_OPTS="-XX:MaxRAMPercentage=75"
 
 RUN addgroup -S -g 1000 geoserver && adduser -S -u 1000 -G geoserver geoserver
 

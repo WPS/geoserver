@@ -4,7 +4,7 @@
 
 | Tag | Supported |
 |---|---|
-| `:3.0.1` / `:latest` | ✅ Active |
+| `:3.0.3` / `:latest` | ✅ Active |
 
 Older tags are not actively maintained. Please upgrade to a supported version before reporting
 a vulnerability.
