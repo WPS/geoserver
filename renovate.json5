@@ -14,8 +14,8 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^versions\\.json$/", "/^(README|SECURITY)\\.md$/"],
-      "matchStrings": ["\\b(?<currentValue>3\\.\\d+\\.\\d+)\\b"],
+      "managerFilePatterns": ["/^versions\\.json$/"],
+      "matchStrings": ["\"geoserver_version\":\\s*\"(?<currentValue>3\\.[^\"]+)\""],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "geoserver/geoserver",
       "extractVersionTemplate": "^(?<version>3\\..*)$",

@@ -5,11 +5,13 @@ Minimal GeoServer base image on Alpine with bundled Jetty and Java 21.
 ## Usage
 
 ```bash
-docker run --rm -p 8080:8080 -v geoserver-data:/opt/geoserver_data ghcr.io/wps/geoserver:3.0.3
+docker run --rm -p 8080:8080 -v geoserver-data:/opt/geoserver_data ghcr.io/wps/geoserver:latest
 ```
 
 Admin UI: <http://localhost:8080/geoserver/web/>, default login `admin` / `geoserver`.
 Change the password before exposing the server.
+
+Published for `linux/amd64` only.
 
 ## Tags
 
@@ -17,9 +19,7 @@ Change the password before exposing the server.
 |---|---|
 | `:{version}` | Latest build of that GeoServer version, e.g. `:3.0.3` |
 | `:{version}-{YYYYMMDD}-{n}` | Date-stamped build, e.g. `:3.0.3-20261228-1` |
-| `:latest` | Latest build of the most recent supported GeoServer version |
-
-Only the version in [`versions.json`](versions.json) is maintained.
+| `:latest` | Latest build of the maintained version, see [`versions.json`](versions.json) |
 
 ## Runtime environment variables
 
@@ -35,7 +35,7 @@ The image runs as `USER geoserver` with UID 1000. To install packages or write f
 switch to `USER root` and reset it afterwards:
 
 ```dockerfile
-FROM ghcr.io/wps/geoserver:3.0.3
+FROM ghcr.io/wps/geoserver:{version}
 
 USER root
 RUN apk add --no-cache wget \
@@ -46,21 +46,25 @@ COPY --chown=geoserver:geoserver workspaces/ /opt/geoserver_data/workspaces/
 USER geoserver
 ```
 
+An existing volume hides files added to `/opt/geoserver_data` in the image.
+
 ## Local build and test
 
+Requires Docker and JDK 21 or newer.
+
 ```bash
-docker build --build-arg GEOSERVER_VERSION=3.0.3 -t geoserver-local .
+docker build --build-arg GEOSERVER_VERSION={version} -t geoserver-local .
 
 ./integration-tests/mvnw -f integration-tests/pom.xml verify \
   -Dgeoserver.image=geoserver-local \
-  -Dgeoserver.version=3.0.3
+  -Dgeoserver.version={version}
 ```
 
-| Build ARG | Default | Description |
-|---|---|---|
-| `GEOSERVER_VERSION` | *required, no default* | GeoServer version to download |
-| `BUILD_IMAGE` | `alpine:3.24@sha256:…` | Build-stage base, e.g. a hardened internal image; must provide `apk` |
-| `BASE_IMAGE` | `eclipse-temurin:21-jre-alpine@sha256:…` | Runtime base, e.g. a hardened internal image; must be Alpine/musl-compatible and include Java |
+| Build ARG | Description |
+|---|---|
+| `GEOSERVER_VERSION` | Required. GeoServer version to download |
+| `BUILD_IMAGE` | Optional. Build-stage base, e.g. a hardened internal image; must provide `apk` |
+| `BASE_IMAGE` | Optional. Runtime base, e.g. a hardened internal image; must be Alpine-based and include Java 21 |
 
 ## Security
 
