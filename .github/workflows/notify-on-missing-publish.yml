@@ -1,0 +1,48 @@
+name: Missing publish alert
+
+on:
+  schedule:
+    - cron: "0 6 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+
+jobs:
+  alert:
+    name: alert
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Alert Teams if last publish is 10+ days old
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WEBHOOK_URL: ${{ secrets.TEAMS_ALERT_CHANNEL_WEBHOOK_URL }}
+        run: |
+          AGE_DAYS=$(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&event=push&status=success&per_page=1" \
+            --jq '(now - (.workflow_runs[0].run_started_at | fromdate)) / 86400 | floor')
+
+          echo "Letzter Publish vor $AGE_DAYS Tagen"
+          if [ "$AGE_DAYS" -lt 10 ]; then exit 0; fi
+
+          jq -n \
+            --arg title "🟠 Seit $AGE_DAYS Tagen kein neues Image: läuft Renovate noch?" \
+            --arg url "https://developer.mend.io/github/$GITHUB_REPOSITORY" \
+            '{
+              type: "message",
+              attachments: [{
+                contentType: "application/vnd.microsoft.card.adaptive",
+                content: {
+                  type: "AdaptiveCard",
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  version: "1.4",
+                  body: [{type: "TextBlock", text: $title, weight: "Bolder", size: "Medium", wrap: true, color: "Warning"}],
+                  actions: [{type: "Action.OpenUrl", title: "Renovate-Jobs öffnen", url: $url}]
+                }
+              }]
+            }' > card.json
+
+          curl --fail-with-body -sS -X POST \
+            -H 'Content-Type: application/json' \
+            --data @card.json \
+            "$WEBHOOK_URL"

@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - Dockerfile
-      - integration-tests/**
       - versions.json
       - .github/workflows/build.yml
   pull_request:
