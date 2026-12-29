@@ -55,7 +55,7 @@ Requires Docker and JDK 21 or newer.
 ```bash
 docker build -t geoserver-local .
 
-./integration-tests/mvnw -f integration-tests/pom.xml verify \
+./integration-tests/mvnw -f integration-tests/pom.xml test \
   -Dgeoserver.image=geoserver-local \
   -Dgeoserver.version={version}
 ```

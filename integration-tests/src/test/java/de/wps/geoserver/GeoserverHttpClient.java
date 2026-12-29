@@ -23,13 +23,9 @@ class GeoserverHttpClient {
     private final String basicAuth;
 
     GeoserverHttpClient(String baseUrl) {
-        this(baseUrl, DEFAULT_USERNAME, DEFAULT_PASSWORD);
-    }
-
-    GeoserverHttpClient(String baseUrl, String username, String password) {
         this.baseUrl = baseUrl;
         this.basicAuth = "Basic " + Base64.getEncoder()
-                .encodeToString((username + ":" + password).getBytes(StandardCharsets.UTF_8));
+                .encodeToString((DEFAULT_USERNAME + ":" + DEFAULT_PASSWORD).getBytes(StandardCharsets.UTF_8));
     }
 
     HttpResponse<String> get(String path) {

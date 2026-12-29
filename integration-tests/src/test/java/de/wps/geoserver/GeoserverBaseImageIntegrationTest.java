@@ -40,7 +40,7 @@ class GeoserverBaseImageIntegrationTest {
         assertThat(authCheck.statusCode())
                 .as("GeoServer-Authentifizierung fehlgeschlagen (HTTP %d) — "
                         + "GeoServer 3.x erzwingt beim ersten Start ggf. eine Passwortänderung; "
-                        + "default credentials admin:geoserver gelten dann nicht mehr".formatted(authCheck.statusCode()))
+                        + "default credentials admin:geoserver gelten dann nicht mehr", authCheck.statusCode())
                 .isEqualTo(200);
     }
 
