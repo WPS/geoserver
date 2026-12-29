@@ -20,6 +20,10 @@
       "matchUpdateTypes": ["digest"],
       "automerge": false,
     },
+    {
+      "matchManagers": ["maven", "maven-wrapper"],
+      "minimumReleaseAge": "3 days",
+    },
   ],
   "customManagers": [
     {
