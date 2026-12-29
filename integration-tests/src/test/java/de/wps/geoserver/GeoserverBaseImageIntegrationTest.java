@@ -8,11 +8,13 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -81,28 +83,13 @@ class GeoserverBaseImageIntegrationTest {
     }
 
     @Test
-    void wmsGetMap_rendersPngForFirstAvailableLayer() {
-        // arrange
-        var capabilitiesResponse = client.get("/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities");
-        assertThat(capabilitiesResponse.statusCode()).isEqualTo(200);
-        String firstLayerName = extractFirstLayerName(capabilitiesResponse.body());
-        assertThat(firstLayerName).as("GetCapabilities muss mindestens einen Layer enthalten").isNotNull();
+    void wmsGetMap_rendersGeoTiffAsJpeg() throws IOException {
+        assertRendersMap("sf:sfdem", "EPSG:26713", "589980,4913700,609000,4928010", "image/jpeg");
+    }
 
-        // act
-        var response = client.getBytes("/geoserver/ows"
-                + "?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap"
-                + "&LAYERS=" + firstLayerName
-                + "&STYLES="
-                + "&FORMAT=image/png"
-                + "&WIDTH=256&HEIGHT=256"
-                + "&CRS=EPSG:4326"
-                + "&BBOX=-90,-180,90,180");
-
-        // assert
-        assertThat(response.statusCode()).as("GetMap für Layer '%s' schlug fehl".formatted(firstLayerName)).isEqualTo(200);
-        assertThat(response.headers().firstValue("Content-Type"))
-                .hasValueSatisfying(ct -> assertThat(ct).contains("image/png"));
-        assertThat(response.body()).startsWith(new byte[]{(byte) 0x89, 'P', 'N', 'G'});
+    @Test
+    void wmsGetMap_rendersLabeledVectorLayerAsPng() throws IOException {
+        assertRendersMap("topp:states", "EPSG:4326", "-125,24,-66,50", "image/png");
     }
 
     @Test
@@ -113,8 +100,18 @@ class GeoserverBaseImageIntegrationTest {
         assertThat(result.getStdout().trim()).isEqualTo("1000");
     }
 
-    private static String extractFirstLayerName(String capabilities) {
-        Matcher m = Pattern.compile("<Layer[^>]*>.*?<Name>([^<>]+)</Name>", Pattern.DOTALL).matcher(capabilities);
-        return m.find() ? m.group(1).trim() : null;
+    private static void assertRendersMap(String layer, String srs, String bbox, String format) throws IOException {
+        var response = client.getBytes("/geoserver/ows?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES="
+                + "&LAYERS=" + layer + "&SRS=" + srs + "&BBOX=" + bbox
+                + "&WIDTH=256&HEIGHT=256&FORMAT=" + format);
+
+        assertThat(response.headers().firstValue("Content-Type").orElse(""))
+                .as(new String(response.body(), StandardCharsets.UTF_8))
+                .startsWith(format);
+        BufferedImage map = ImageIO.read(new ByteArrayInputStream(response.body()));
+        assertThat(map).isNotNull();
+        assertThat(Arrays.stream(map.getRGB(0, 0, 256, 256, null, 0, 256)).distinct().count())
+                .as("Karte ist leer")
+                .isGreaterThan(1);
     }
 }

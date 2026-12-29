@@ -18,8 +18,8 @@ Published for `linux/amd64` only.
 | Tag | Meaning |
 |---|---|
 | `:{version}` | Latest build of that GeoServer version, e.g. `:3.0.3` |
-| `:{version}-{YYYYMMDD}-{n}` | Date-stamped build, e.g. `:3.0.3-20261228-1` |
-| `:latest` | Latest build of the maintained version, see [`versions.json`](versions.json) |
+| `:{version}-{YYYYMMDD}-{build}` | One specific build, e.g. `:3.0.3-20261229-207` |
+| `:latest` | Latest build of the maintained version, see [Dockerfile](Dockerfile) |
 
 ## Runtime environment variables
 
@@ -53,7 +53,7 @@ An existing volume hides files added to `/opt/geoserver_data` in the image.
 Requires Docker and JDK 21 or newer.
 
 ```bash
-docker build --build-arg GEOSERVER_VERSION={version} -t geoserver-local .
+docker build -t geoserver-local .
 
 ./integration-tests/mvnw -f integration-tests/pom.xml verify \
   -Dgeoserver.image=geoserver-local \
@@ -62,9 +62,9 @@ docker build --build-arg GEOSERVER_VERSION={version} -t geoserver-local .
 
 | Build ARG | Description |
 |---|---|
-| `GEOSERVER_VERSION` | Required. GeoServer version to download |
-| `BUILD_IMAGE` | Optional. Build-stage base, e.g. a hardened internal image; must provide `apk` |
-| `BASE_IMAGE` | Optional. Runtime base, e.g. a hardened internal image; must be Alpine-based and include Java 21 |
+| `GEOSERVER_VERSION` | GeoServer version to download, defaults to the maintained version |
+| `BUILD_IMAGE` | Build-stage base, e.g. a hardened internal image; must provide `apk` |
+| `BASE_IMAGE` | Runtime base, e.g. a hardened internal image; must be Alpine-based and include Java 21 |
 
 ## Security
 

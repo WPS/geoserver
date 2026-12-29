@@ -5,15 +5,9 @@ on:
     branches: [main]
     paths:
       - Dockerfile
-      - versions.json
       - .github/workflows/build.yml
   pull_request:
   workflow_dispatch:
-    inputs:
-      build_n:
-        description: "Build number suffix (default: 1; increment for same-day hotfix rebuilds)"
-        required: false
-        default: "1"
 
 concurrency:
   group: build-${{ github.ref }}
@@ -27,42 +21,29 @@ permissions:
 
 jobs:
   build:
-    name: build (${{ matrix.track }})
+    name: build (3.x)
     runs-on: ubuntu-26.04
-    strategy:
-      fail-fast: false
-      matrix:
-        track: ["3.x"]
 
     env:
       IMAGE: ghcr.io/wps/geoserver
+      LOCAL_REF: geoserver-local
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: Load GeoServer version for ${{ matrix.track }} from versions.json
-        run: |
-          GEOSERVER_VERSION=$(jq -r --arg track "${{ matrix.track }}" '.[$track].geoserver_version' versions.json)
-          LATEST=$(jq -r --arg track "${{ matrix.track }}" '.[$track].latest' versions.json)
-          if [ "$GEOSERVER_VERSION" = "null" ] || [ "$LATEST" = "null" ]; then
-            echo "no entry for track '${{ matrix.track }}' in versions.json"
-            exit 1
-          fi
-          echo "GEOSERVER_VERSION=${GEOSERVER_VERSION}" >> "$GITHUB_ENV"
-          echo "LATEST=${LATEST}" >> "$GITHUB_ENV"
-          echo "LOCAL_REF=geoserver-local:${GEOSERVER_VERSION}" >> "$GITHUB_ENV"
+      - name: Read GeoServer version from Dockerfile
+        run: grep -o 'GEOSERVER_VERSION=.*' Dockerfile >> "$GITHUB_ENV"
 
-      - name: Set up JDK 21
+      - name: Set up JDK
         uses: actions/setup-java@v6
         with:
-          java-version: "25.0.5+100000002.0.LTS"
+          java-version: "25"
           distribution: temurin
           cache: maven
 
       - name: Build image
         run: |
           docker build \
-            --build-arg GEOSERVER_VERSION=${{ env.GEOSERVER_VERSION }} \
             --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --label "org.opencontainers.image.revision=${{ github.sha }}" \
             -t "${LOCAL_REF}" \
@@ -78,7 +59,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results-${{ env.GEOSERVER_VERSION }}
+          name: test-results
           path: integration-tests/target/failsafe-reports/*.xml
 
       - name: Scan image for vulnerabilities (SARIF → Security tab)
@@ -87,7 +68,7 @@ jobs:
         with:
           image-ref: ${{ env.LOCAL_REF }}
           format: sarif
-          output: trivy-${{ env.GEOSERVER_VERSION }}.sarif
+          output: trivy.sarif
           exit-code: "0"
 
       - name: Upload SARIF to GitHub Security
@@ -95,8 +76,8 @@ jobs:
         continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4.39.7
         with:
-          sarif_file: trivy-${{ env.GEOSERVER_VERSION }}.sarif
-          category: trivy-${{ env.GEOSERVER_VERSION }}
+          sarif_file: trivy.sarif
+          category: trivy
 
       - name: Generate SBOM (CycloneDX)
         if: always() && github.event_name != 'pull_request'
@@ -104,17 +85,17 @@ jobs:
         with:
           image-ref: ${{ env.LOCAL_REF }}
           format: cyclonedx
-          output: sbom-${{ env.GEOSERVER_VERSION }}.cdx.json
+          output: sbom.cdx.json
           exit-code: "0"
 
       - name: Upload security artifacts
         if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: security-${{ env.GEOSERVER_VERSION }}
+          name: security
           path: |
-            trivy-${{ env.GEOSERVER_VERSION }}.sarif
-            sbom-${{ env.GEOSERVER_VERSION }}.cdx.json
+            trivy.sarif
+            sbom.cdx.json
 
       - name: Log in to ghcr.io
         if: github.event_name != 'pull_request'
@@ -122,15 +103,9 @@ jobs:
 
       - name: Push image
         if: github.event_name != 'pull_request'
-        env:
-          BUILD_N: ${{ github.event.inputs.build_n || '1' }}
         run: |
-          FULL_TAG="${{ env.GEOSERVER_VERSION }}-$(date +%Y%m%d)-${BUILD_N}"
+          FULL_TAG="${{ env.GEOSERVER_VERSION }}-$(date +%Y%m%d)-${GITHUB_RUN_NUMBER}"
           docker tag "${LOCAL_REF}" "${IMAGE}:${{ env.GEOSERVER_VERSION }}"
           docker tag "${LOCAL_REF}" "${IMAGE}:${FULL_TAG}"
-          docker push "${IMAGE}:${{ env.GEOSERVER_VERSION }}"
-          docker push "${IMAGE}:${FULL_TAG}"
-          if [[ "${{ env.LATEST }}" == "true" ]]; then
-            docker tag "${LOCAL_REF}" "${IMAGE}:latest"
-            docker push "${IMAGE}:latest"
-          fi
+          docker tag "${LOCAL_REF}" "${IMAGE}:latest"
+          docker push --all-tags "${IMAGE}"

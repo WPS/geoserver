@@ -3,7 +3,7 @@ ARG BUILD_IMAGE=alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25
 
 FROM ${BUILD_IMAGE} AS build
 
-ARG GEOSERVER_VERSION
+ARG GEOSERVER_VERSION=3.0.3
 
 RUN apk add --no-cache curl unzip \
  && DOWNLOAD_URL="https://sourceforge.net/projects/geoserver/files/GeoServer/${GEOSERVER_VERSION}/geoserver-${GEOSERVER_VERSION}-bin.zip/download" \
@@ -12,13 +12,9 @@ RUN apk add --no-cache curl unzip \
       | grep -F "url=\"${DOWNLOAD_URL}\"" \
       | grep -oE 'algo="md5">[0-9a-f]{32}' \
       | grep -oE '[0-9a-f]{32}') \
- && ACTUAL_MD5=$(md5sum /tmp/gs.zip | cut -d' ' -f1) \
- && if [ -z "${EXPECTED_MD5}" ] || [ "${EXPECTED_MD5}" != "${ACTUAL_MD5}" ]; then \
-      echo "GeoServer checksum verification failed: expected=${EXPECTED_MD5:-<none>} actual=${ACTUAL_MD5}"; \
-      exit 1; \
-    fi \
+ && echo "${EXPECTED_MD5}  /tmp/gs.zip" | md5sum -c - \
  && unzip -q /tmp/gs.zip -d /opt/geoserver \
- && rm /tmp/gs.zip
+ && mv /opt/geoserver/data_dir /opt/geoserver_data
 
 FROM ${BASE_IMAGE}
 
@@ -37,11 +33,7 @@ ENV TZ=Europe/Berlin \
 RUN addgroup -S -g 1000 geoserver && adduser -S -u 1000 -G geoserver geoserver
 
 COPY --from=build --chown=geoserver:geoserver /opt/geoserver /opt/geoserver
-
-RUN mkdir -p /opt/geoserver_data \
- && cp -r /opt/geoserver/data_dir/. /opt/geoserver_data/ \
- && rm -rf /opt/geoserver/data_dir \
- && chown -R geoserver:geoserver /opt/geoserver_data
+COPY --from=build --chown=geoserver:geoserver /opt/geoserver_data /opt/geoserver_data
 
 EXPOSE 8080
 WORKDIR /opt/geoserver
