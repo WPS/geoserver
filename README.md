@@ -68,7 +68,14 @@ docker build -t geoserver-local .
 
 ## Security
 
-Each build is scanned with [Trivy](https://github.com/aquasecurity/trivy).
-CVEs in GeoServer's own JARs are only resolved by GeoServer upgrades, not by switching the base image.
+See [SECURITY.md](SECURITY.md) for supported versions, scope and how to report a vulnerability.
 
-To report a vulnerability, see [SECURITY.md](SECURITY.md).
+## Contributing
+
+Issues and pull requests are welcome. Design decisions are documented in German in
+[docs/architecture/decision](docs/architecture/decision).
+
+## License
+
+This repository is licensed under [GPL-3.0](LICENSE). The image contains GeoServer and other software
+under their own licenses. This is not an official GeoServer project.

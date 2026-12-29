@@ -29,6 +29,5 @@ fixed by upgrading GeoServer, not by changing the base image. Report those upstr
 
 ## Scanning and SBOM
 
-Every build is scanned with [Trivy](https://github.com/aquasecurity/trivy). Results are published
-to the [Security tab](https://github.com/WPS/geoserver/security/code-scanning) and attached as
-CycloneDX SBOM artifacts on each CI run.
+Every published build is scanned with [Trivy](https://github.com/aquasecurity/trivy).
+A CycloneDX SBOM is attached to its CI run.
