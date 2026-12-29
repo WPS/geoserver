@@ -12,6 +12,7 @@
     },
     {
       "matchDepTypes": ["action"],
+      "groupName": "github-actions",
       "minimumReleaseAge": "3 days",
     },
     {
@@ -27,7 +28,6 @@
       "matchStrings": ["ARG GEOSERVER_VERSION=(?<currentValue>\\S+)"],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "geoserver/geoserver",
-      "extractVersionTemplate": "^(?<version>3\\..*)$",
     },
   ],
 }
