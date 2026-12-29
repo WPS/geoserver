@@ -11,6 +11,9 @@ on:
       - renovate.json5
       - .github/workflows/verify-renovate-config.yml
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-26.04
