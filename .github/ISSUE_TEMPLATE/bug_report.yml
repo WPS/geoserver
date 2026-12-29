@@ -7,7 +7,7 @@ body:
     attributes:
       label: Image tag
       description: Which tag are you using?
-      placeholder: "e.g. ghcr.io/wps/geoserver:3.0.0"
+      placeholder: "ghcr.io/wps/geoserver:{version}-{YYYYMMDD}-{build}"
     validations:
       required: true
 
@@ -16,7 +16,7 @@ body:
     attributes:
       label: Platform
       description: CPU architecture of the host running the container
-      placeholder: "linux/amd64 or linux/arm64"
+      placeholder: "e.g. linux/amd64 or Apple Silicon"
     validations:
       required: true
 
