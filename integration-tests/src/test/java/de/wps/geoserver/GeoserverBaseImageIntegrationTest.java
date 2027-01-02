@@ -48,7 +48,8 @@ class GeoserverBaseImageIntegrationTest {
     void webUi_isReachable() {
         var response = client.get("/geoserver/web/");
 
-        assertThat(response.statusCode()).as(response.body()).isBetween(200, 399);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(response.body()).contains("GeoServer");
     }
 
     @Test
@@ -80,6 +81,7 @@ class GeoserverBaseImageIntegrationTest {
         var response = client.get("/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities");
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(response.body()).contains("WFS_Capabilities");
     }
 
     @Test

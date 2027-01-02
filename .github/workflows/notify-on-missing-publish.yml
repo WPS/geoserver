@@ -1,4 +1,4 @@
-name: Missing publish alert
+name: Notify on missing publish
 
 on:
   schedule:
@@ -13,7 +13,7 @@ jobs:
     name: alert
     runs-on: ubuntu-26.04
     steps:
-      - name: Alert Teams if last publish is 10+ days old
+      - name: Alert Teams if last publish is 12+ days old
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WEBHOOK_URL: ${{ secrets.TEAMS_ALERT_CHANNEL_WEBHOOK_URL }}
@@ -23,7 +23,7 @@ jobs:
             --jq '(now - (.workflow_runs[0].run_started_at | fromdate)) / 86400 | floor')
 
           echo "Letzter Publish vor $AGE_DAYS Tagen"
-          if [ "$AGE_DAYS" -lt 10 ]; then exit 0; fi
+          if [ "$AGE_DAYS" -lt 12 ]; then exit 0; fi
 
           jq -n \
             --arg title "🟠 Seit $AGE_DAYS Tagen kein neues Image: läuft Renovate noch?" \

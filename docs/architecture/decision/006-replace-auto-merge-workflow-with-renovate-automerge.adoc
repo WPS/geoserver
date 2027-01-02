@@ -36,13 +36,11 @@ Wir wählen Option 2: Renovate merged per `automerge` selbst, Major-Updates sind
 
 1. Merges wieder den Build und damit das Publish auf `main` auslösen.
 2. Kein Credential und kein eigener Workflow nötig sind.
-
-Der Workflow bleibt nur für Dependabot-Security-PRs.
+3. Renovate auch Security-PRs über `vulnerabilityAlerts` selbst erstellt.
 
 == Risiken
 
-1. *Dependabot-Merges publizieren nicht*: Sie laufen weiter über den `GITHUB_TOKEN`. Nach einem
-   Security-Merge läuft kein Publish. Bewusst akzeptiert: Der nächste Renovate-Merge baut und
-   publiziert den Stand von `main` inklusive dieses Security-Fixes mit.
+1. *Security-PRs hängen an Repo-Einstellungen*: Renovate braucht Dependency Graph, Dependabot Alerts
+   und Leserechte der App auf die Alerts. Fehlt etwas davon, bleiben Security-PRs still aus.
 2. *Org-weite Mend-Einstellungen*: Können Auto-Merge später verhindern. Fällt durch offen bleibende
    PRs auf.

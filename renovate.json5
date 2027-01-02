@@ -1,6 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices", "helpers:pinGitHubActionDigestsToSemver"],
+  "extends": [
+    "config:best-practices",
+    "helpers:pinGitHubActionDigestsToSemver",
+    "customManagers:dockerfileVersions",
+  ],
   "labels": ["dependencies"],
   "automerge": true,
   "automergeStrategy": "squash",
@@ -13,7 +17,7 @@
     {
       "matchDepTypes": ["action"],
       "groupName": "github-actions",
-      "minimumReleaseAge": "3 days",
+      "minimumReleaseAge": "14 days",
     },
     {
       "matchDepTypes": ["action"],
@@ -22,16 +26,7 @@
     },
     {
       "matchManagers": ["maven", "maven-wrapper"],
-      "minimumReleaseAge": "3 days",
-    },
-  ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^Dockerfile$/"],
-      "matchStrings": ["ARG GEOSERVER_VERSION=(?<currentValue>\\S+)"],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "geoserver/geoserver",
+      "minimumReleaseAge": "14 days",
     },
   ],
 }

@@ -3,6 +3,7 @@ ARG BUILD_IMAGE=alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25
 
 FROM ${BUILD_IMAGE} AS build
 
+# renovate: datasource=github-releases depName=geoserver/geoserver
 ARG GEOSERVER_VERSION=3.0.3
 
 RUN apk add --no-cache curl unzip \
@@ -32,7 +33,7 @@ ENV TZ=Europe/Berlin \
 
 RUN addgroup -S -g 1000 geoserver && adduser -S -u 1000 -G geoserver geoserver
 
-COPY --from=build --chown=geoserver:geoserver /opt/geoserver /opt/geoserver
+COPY --from=build /opt/geoserver /opt/geoserver
 COPY --from=build --chown=geoserver:geoserver /opt/geoserver_data /opt/geoserver_data
 
 EXPOSE 8080

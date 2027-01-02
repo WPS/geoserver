@@ -1,4 +1,4 @@
-name: Patch failure alert
+name: Notify on patch failure
 
 on:
   workflow_run:
@@ -52,12 +52,13 @@ jobs:
         if: env.SKIP_ALERT != 'true'
         env:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
-          RUN_URL: ${{ github.event.workflow_run.html_url }}
           WEBHOOK_URL: ${{ secrets.TEAMS_ALERT_CHANNEL_WEBHOOK_URL }}
         run: |
+          PR_NUMBER=$(jq '.workflow_run.pull_requests[0].number' "$GITHUB_EVENT_PATH")
+
           jq -n \
             --arg title "🔴 Patch fehlgeschlagen: $HEAD_BRANCH" \
-            --arg url "$RUN_URL" \
+            --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/$PR_NUMBER" \
             '{
               type: "message",
               attachments: [{
